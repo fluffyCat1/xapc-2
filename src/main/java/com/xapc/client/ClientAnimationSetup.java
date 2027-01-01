@@ -1,5 +1,9 @@
 package com.xapc.client;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import java.lang.ref.WeakReference;
+import java.util.Iterator;
+import java.util.WeakHashMap;
 import com.xapc.Xapc;
 import com.xapc.utils.AnimatedHoldable;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
@@ -7,8 +11,6 @@ import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.Animation;
 import com.zigythebird.playeranimcore.animation.RawAnimation;
-import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
-import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import com.zigythebird.playeranimcore.event.MolangEvent;
 import com.zigythebird.playeranimcore.molang.MolangLoader;
@@ -36,10 +38,53 @@ public final class ClientAnimationSetup {
     // длительность перехода между анимациями в тиках (20 тиков = 1 секунда)
     private static final int FADE_TICKS = 4;
 
+    // когда пора начинать переход из действия обратно в idle
+    private static final Map<PlayerAnimationController, PendingIdle> PENDING_IDLE = new WeakHashMap<>();
+
+    private static final class PendingIdle {
+        final WeakReference<Avatar> avatar;
+        int ticks;
+
+        PendingIdle(Avatar avatar, int ticks) {
+            this.avatar = new WeakReference<>(avatar);
+            this.ticks = ticks;
+        }
+    }
+
     public static void playWithFade(PlayerAnimationController controller, RawAnimation animation) {
         if (animation == null) return;
-        controller.replaceAnimationWithFade(
-                AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), animation);
+        PENDING_IDLE.remove(controller);
+        controller.replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS, false), animation);
+    }
+
+    /** Действие, после которого руки плавно возвращаются в idle, пока действие ещё доигрывает. */
+    public static void playAction(PlayerAnimationController controller, RawAnimation chain,
+                                  Animation action, Avatar avatar) {
+        playWithFade(controller, chain);
+        int ticks = (int) action.length() - FADE_TICKS;
+        if (ticks > 0) {
+            PENDING_IDLE.put(controller, new PendingIdle(avatar, ticks));
+        }
+    }
+
+    private static void registerIdleReturn() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.isPaused()) return;
+            Iterator<Map.Entry<PlayerAnimationController, PendingIdle>> it = PENDING_IDLE.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<PlayerAnimationController, PendingIdle> entry = it.next();
+                PendingIdle pending = entry.getValue();
+                if (--pending.ticks > 0) continue;
+
+                it.remove();
+                Avatar avatar = pending.avatar.get();
+                if (avatar == null || !entry.getKey().isActive()) continue;
+                RawAnimation idle = getIdle3rdAnimation(avatar);
+                if (idle != null) {
+                    entry.getKey().replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS, true), idle);
+                }
+            }
+        });
     }
 
     public static boolean isIdle(RawAnimation animation) {
@@ -49,6 +94,7 @@ public final class ClientAnimationSetup {
     public static void register() {
         registerAnimationLayer();
         registerMolangQueries();
+        registerIdleReturn();
     }
 
     private static void registerAnimationLayer() {
