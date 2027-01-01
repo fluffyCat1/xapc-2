@@ -1,6 +1,8 @@
 package com.xapc.mixin.client;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,6 +27,18 @@ public class KeyMappingMixin {
 
             // Отменяем дальнейшее выполнение метода, чтобы игра не перезаписала значение
             cir.cancel();
+        }
+    }
+
+    // клавиша приседания теперь делает перекат, поэтому игра не должна видеть её нажатой
+    @Inject(method = "isDown", at = @At("HEAD"), cancellable = true)
+    private void xapc$noSneak(CallbackInfoReturnable<Boolean> cir) {
+        if (!"key.sneak".equals(this.name)) return;
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        // в полёте и на транспорте Shift работает как обычно (спуск и высадка)
+        if (player != null && !player.isSpectator() && !player.getAbilities().flying && !player.isPassenger()) {
+            cir.setReturnValue(false);
         }
     }
 }

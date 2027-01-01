@@ -1,0 +1,42 @@
+{
+  "format_version": "1.8.0",
+  "model": {
+    "aim_pivot": {
+      "pivot": [
+        0,
+        24,
+        0
+      ]
+    }
+  },
+  "parents": {
+    "right_arm": "aim_pivot",
+    "left_arm": "aim_pivot",
+    "head": "aim_pivot"
+  },
+  "animations": {
+    "roll": {
+      "animation_length": 0.4,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0,
+                0,
+                0
+              ]
+            },
+            "0.4": {
+              "vector": [
+                360,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

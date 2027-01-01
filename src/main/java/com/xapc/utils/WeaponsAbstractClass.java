@@ -211,6 +211,8 @@ public abstract class WeaponsAbstractClass extends Item implements GeoItem, Anim
             return InteractionResult.PASS;
         }
 
+        if (com.xapc.combat.RollSystem.blocksAttack(player)) return InteractionResult.FAIL;
+
         ItemStack stack = player.getItemInHand(hand);
         WeaponKey key = WeaponKey.of(player, stack);
 

@@ -255,11 +255,13 @@ public abstract class GrenadesAbstractClass extends Item implements GeoItem, Ani
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
+        if (com.xapc.combat.RollSystem.blocksAttack(serverPlayer)) return InteractionResult.FAIL;
         doSoftToss(serverPlayer, stack, hand);
         return InteractionResult.CONSUME;
     }
 
     public static void beginCook(ServerPlayer serverPlayer, ItemStack stack, InteractionHand hand, GrenadesAbstractClass grenade) {
+        if (com.xapc.combat.RollSystem.blocksAttack(serverPlayer)) return;
         WeaponKey key = WeaponKey.of(serverPlayer, stack);
 
         if (getGrenadeCount(key, grenade.getMaxGrenades()) <= 0) return;

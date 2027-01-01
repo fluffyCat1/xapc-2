@@ -30,6 +30,11 @@ public class MinecraftMixin {
         LocalPlayer player = mc.player;
         if (player == null) return;
 
+        if (com.xapc.client.ClientRoll.blocksAttack()) {
+            cir.setReturnValue(false);
+            return;
+        }
+
         ItemStack mainHandStack = player.getItemInHand(InteractionHand.MAIN_HAND);
 
         if (mainHandStack.getItem() instanceof WeaponsAbstractClass weapon) {

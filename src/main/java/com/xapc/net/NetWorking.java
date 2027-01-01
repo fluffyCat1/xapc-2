@@ -11,6 +11,7 @@ public final class NetWorking {
 
     public static void register() {
         ShootPacket.register();
+        com.xapc.combat.RollSystem.register();
         PayloadTypeRegistry.clientboundPlay().register(AmmoSyncPacket.TYPE, AmmoSyncPacket.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GrenadeSyncPacket.TYPE, GrenadeSyncPacket.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AnimTriggerPacket.TYPE, AnimTriggerPacket.CODEC);

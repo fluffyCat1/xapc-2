@@ -23,6 +23,7 @@ public final class ShootPacketHandler {
         context.server().execute(() -> {
             ItemStack stack = player.getItemInHand(payload.hand());
             if (!player.isAlive() || player.isSpectator()) return;
+            if (com.xapc.combat.RollSystem.blocksAttack(player)) return;
             if (!(stack.getItem() instanceof WeaponsAbstractClass weapon)) return;
 
             WeaponKey key = WeaponKey.of(player, stack);

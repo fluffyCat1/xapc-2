@@ -23,6 +23,7 @@
       "client.MinecraftReleaseUseMixin",
       "client.OptionsMixin",
       "client.KeyMappingMixin",
+      "client.KeyMappingAccessor",
       "client.GameRendererInvokerMixin"
     ],
 	"injectors": {

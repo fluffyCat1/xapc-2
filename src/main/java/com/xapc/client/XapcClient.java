@@ -27,5 +27,6 @@ public class XapcClient implements ClientModInitializer {
         SpeedBlurHandler.register();
         AirSoundHandler.register();
         XapcKeybinds.register();
+        ClientRoll.register();
     }
 }

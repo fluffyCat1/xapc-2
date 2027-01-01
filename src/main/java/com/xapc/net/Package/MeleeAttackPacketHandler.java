@@ -18,6 +18,7 @@ public final class MeleeAttackPacketHandler {
     public static void handle(MeleeAttackPacket payload, ServerPlayNetworking.Context context) {
         ServerPlayer player = context.player();
         context.server().execute(() -> {
+            if (com.xapc.combat.RollSystem.blocksAttack(player)) return;
             ItemStack stack = player.getItemInHand(payload.hand());
             Item item = stack.getItem();
 
