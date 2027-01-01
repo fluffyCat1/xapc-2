@@ -1,0 +1,20 @@
+{
+  "shootgun4_shoot": {
+    "sounds": ["xapc:weapons/shootgun4_shoot"]
+  },
+  "shootgun4_reload": {
+    "sounds": ["xapc:weapons/shootgun4_reload"]
+  },
+  "hit-melee": {
+    "sounds": ["xapc:weapons/hit-melee"]
+  },
+  "hitsound": {
+    "sounds": ["xapc:weapons/hitsound"]
+  },
+  "air_chelest": {
+    "sounds": ["xapc:chelest-air"]
+  },
+  "buttstroke": {
+  "sounds": ["xapc:weapons/buttstroke"]
+  }
+}

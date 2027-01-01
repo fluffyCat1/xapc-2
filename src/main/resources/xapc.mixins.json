@@ -1,0 +1,33 @@
+{
+	"required": true,
+	"package": "com.xapc.mixin",
+	"compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "JumpRemoveInertia",
+    "NoHurtDelayMixin",
+    "MinecraftMixin",
+    "SprintRemove",
+    "WeaponSlotLockMixin",
+    "WeaponDropLockMixin",
+    "ContainerMenuPlayerTrackerMixin",
+    "WeaponMenuThrowLockMixin",
+    "FoodDataNoHungerMixin",
+    "WeaponHandLockMixin",
+    "WeaponDropSafetyNetMixin",
+    "JumpDelayMixin"
+  ],
+    "client": [
+      "client.SprintRemove",
+      "client.GameRendererMixin",
+      "client.MinecraftReleaseUseMixin",
+      "client.OptionsMixin",
+      "client.KeyMappingMixin",
+      "client.GameRendererInvokerMixin"
+    ],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "xapc:item/bita",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}
