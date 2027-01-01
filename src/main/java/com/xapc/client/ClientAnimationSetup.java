@@ -7,6 +7,8 @@ import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.Animation;
 import com.zigythebird.playeranimcore.animation.RawAnimation;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import com.zigythebird.playeranimcore.event.MolangEvent;
 import com.zigythebird.playeranimcore.molang.MolangLoader;
@@ -31,6 +33,19 @@ public final class ClientAnimationSetup {
 
     private ClientAnimationSetup() {}
 
+    // длительность перехода между анимациями в тиках (20 тиков = 1 секунда)
+    private static final int FADE_TICKS = 4;
+
+    public static void playWithFade(PlayerAnimationController controller, RawAnimation animation) {
+        if (animation == null) return;
+        controller.replaceAnimationWithFade(
+                AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), animation);
+    }
+
+    public static boolean isIdle(RawAnimation animation) {
+        return animation != null && IDLE_3RD_CACHE.containsValue(animation);
+    }
+
     public static void register() {
         registerAnimationLayer();
         registerMolangQueries();
@@ -39,15 +54,8 @@ public final class ClientAnimationSetup {
     private static void registerAnimationLayer() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(BASE_LAYER_ID, 1100,
                 player -> new PlayerAnimationController(player,
-                        (controller, state, animSetter) -> {
-                            if (!controller.isPlayingTriggeredAnimation()) {
-                                RawAnimation idle = getIdle3rdAnimation(player);
-                                if (idle != null) {
-                                    return animSetter.setAnimation(idle);
-                                }
-                            }
-                            return PlayState.STOP;
-                        }
+                        // idle запускает только GenericAnimations, иначе он стартует раньше equip
+                        (controller, state, animSetter) -> PlayState.STOP
                 )
         );
     }
@@ -87,7 +95,7 @@ public final class ClientAnimationSetup {
         });
     }
 
-    static RawAnimation getIdle3rdAnimation(Avatar avatar) {
+    public static RawAnimation getIdle3rdAnimation(Avatar avatar) {
         Identifier idleId = resolveIdleId(avatar);
         return IDLE_3RD_CACHE.computeIfAbsent(idleId, id ->
                 PlayerAnimResources.hasAnimation(id)

@@ -35,7 +35,8 @@ public final class PlayerAnimBroadcastHandler {
                     Xapc.LOGGER.info("[grenade-anim] actionAnim found={}", actionAnim != null);
 
                     if (actionAnim != null) {
-                        controller.triggerAnimation(ClientAnimationSetup.getChainedWithIdle(packet.animationId(), actionAnim, player));
+                        ClientAnimationSetup.playWithFade(controller,
+                                ClientAnimationSetup.getChainedWithIdle(packet.animationId(), actionAnim, player));
                     } else {
                         controller.triggerAnimation(packet.animationId());
                     }
