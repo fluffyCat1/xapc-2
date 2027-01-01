@@ -30,7 +30,7 @@ public final class RollSystem {
     public static void register() {
         PayloadTypeRegistry.serverboundPlay().register(RollPacket.TYPE, RollPacket.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RollPacket.TYPE, (payload, context) ->
-                context.server().execute(() -> roll(context.player())));
+                context.server().execute(() -> roll(context.player(), payload.back())));
 
         // false = урон отменяется. Урон от /kill и пустоты проходит всегда
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
@@ -39,13 +39,13 @@ public final class RollSystem {
                         && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)));
     }
 
-    private static void roll(ServerPlayer player) {
+    private static void roll(ServerPlayer player, boolean back) {
         if (!player.isAlive() || player.isSpectator() || player.isUsingItem()) return;
         // небольшой допуск на неравномерный пинг
         if (ticksSinceRoll(player) < COOLDOWN_TICKS - 4) return;
 
         LAST_ROLL.put(player.getUUID(), player.level().getGameTime());
-        WeaponsAbstractClass.broadcastPlayerAnim(player, Identifier.fromNamespaceAndPath("xapc", "roll"));
+        WeaponsAbstractClass.broadcastPlayerAnim(player, Identifier.fromNamespaceAndPath("xapc", back ? "roll_back" : "roll"));
     }
 
     private static long ticksSinceRoll(Player player) {

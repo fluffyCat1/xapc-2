@@ -70,8 +70,12 @@ public final class LegAnimations {
                 play(controller, state, jump, Animation.LoopType.HOLD_ON_LAST_FRAME);
             }
         } else if (dx * dx + dz * dz > 0.0025) {
-            if (!"walk".equals(state.current)) {
-                play(controller, state, "walk", Animation.LoopType.LOOP);
+            // идём ли мы против направления взгляда
+            double yaw = Math.toRadians(player.getYRot());
+            double forward = (-Math.sin(yaw) * dx + Math.cos(yaw) * dz) / Math.sqrt(dx * dx + dz * dz);
+            String walk = forward < -0.3 ? "walk_back" : "walk";
+            if (!walk.equals(state.current)) {
+                play(controller, state, walk, Animation.LoopType.LOOP);
             }
         } else {
             stop(controller, state);

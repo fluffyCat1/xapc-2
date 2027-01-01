@@ -61,6 +61,6 @@ public final class ClientRoll {
         dashVelocity = dir;
         dashTicks = RollSystem.DASH_TICKS - 1;
         cooldown = RollSystem.COOLDOWN_TICKS;
-        ClientPlayNetworking.send(new RollPacket());
+        ClientPlayNetworking.send(new RollPacket(forward < 0));
     }
 }
