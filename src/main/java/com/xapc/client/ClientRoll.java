@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class ClientRoll {
     private static int cooldown = 0;
+    private static int dashTicks = 0;
+    private static Vec3 dashVelocity = Vec3.ZERO;
     private static boolean wasDown = false;
 
     private ClientRoll() {}
@@ -22,6 +24,14 @@ public final class ClientRoll {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (cooldown > 0) cooldown--;
+
+            // держим скорость несколько тиков, иначе трение о землю сразу гасит рывок
+            if (client.player == null) {
+                dashTicks = 0;
+            } else if (dashTicks > 0 && !client.isPaused()) {
+                dashTicks--;
+                client.player.setDeltaMovement(dashVelocity.x, client.player.getDeltaMovement().y, dashVelocity.z);
+            }
             // перекат срабатывает в момент нажатия, а не пока клавиша удерживается
             boolean down = ((KeyMappingAccessor) client.options.keyShift).xapc$isPhysicallyDown();
             if (down && !wasDown) {
@@ -48,6 +58,8 @@ public final class ClientRoll {
         Vec3 dir = look.scale(forward).add(right.scale(side)).normalize().scale(RollSystem.SPEED);
 
         player.setDeltaMovement(dir.x, player.getDeltaMovement().y, dir.z);
+        dashVelocity = dir;
+        dashTicks = RollSystem.DASH_TICKS - 1;
         cooldown = RollSystem.COOLDOWN_TICKS;
         ClientPlayNetworking.send(new RollPacket());
     }

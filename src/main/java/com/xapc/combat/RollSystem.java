@@ -17,10 +17,11 @@ import java.util.UUID;
 /** Перекат. Все времена в тиках (20 тиков = 1 секунда). */
 public final class RollSystem {
     public static final int INVULNERABLE_TICKS = 2; // 0.1 с неуязвимости
-    public static final int ROLL_TICKS = 8;         // сам перекат, 0.4 с
+    public static final int ROLL_TICKS = 21;        // длина анимации roll, около 1 с
     public static final int AFTER_TICKS = 6;        // задержка атак после переката, 0.3 с
     public static final int COOLDOWN_TICKS = 30;    // между перекатами, 1.5 с
-    public static final double SPEED = 0.9;         // сила рывка
+    public static final double SPEED = 0.55;        // блоков за тик во время рывка
+    public static final int DASH_TICKS = 8;          // сколько тиков длится рывок (всего около 5 блоков)
 
     private static final Map<UUID, Long> LAST_ROLL = new HashMap<>();
 
