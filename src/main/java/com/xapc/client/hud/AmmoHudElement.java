@@ -18,6 +18,13 @@ public class AmmoHudElement implements HudElement {
 
         if (mc.player == null || mc.options.hideGui) return;
 
+        // в виде от третьего лица игра не рисует прицел, рисуем свой
+        int cx = graphics.guiWidth() / 2;
+        int cy = graphics.guiHeight() / 2;
+        graphics.fill(cx - 4, cy, cx + 5, cy + 1, 0xFFFFFFFF);
+        graphics.fill(cx, cy - 4, cx + 1, cy, 0xFFFFFFFF);
+        graphics.fill(cx, cy + 1, cx + 1, cy + 5, 0xFFFFFFFF);
+
         ItemStack mainHand = mc.player.getMainHandItem();
         String ammoText = null;
         if (mainHand.getItem() instanceof WeaponsAbstractClass weapon) {

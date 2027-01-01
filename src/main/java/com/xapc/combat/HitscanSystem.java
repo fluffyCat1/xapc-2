@@ -44,7 +44,7 @@ public final class HitscanSystem {
 
     private static HitscanResult fireSinglePellet(ServerPlayer shooter, HitscanSettings settings) {
         Vec3 eyePos = shooter.getEyePosition(1.0F);
-        Vec3 lookVec = applySpread(shooter.getViewVector(1.0F), settings.getSpreadDegrees());
+        Vec3 lookVec = applySpread(aimDirection(shooter, settings), settings.getSpreadDegrees());
         Vec3 endPos = eyePos.add(lookVec.scale(settings.getRange()));
 
         ClipContext blockClip = new ClipContext(
@@ -82,7 +82,7 @@ public final class HitscanSystem {
 
     private static HitscanResult traceSinglePellet(ServerPlayer shooter, HitscanSettings settings) {
         Vec3 eyePos = shooter.getEyePosition(1.0F);
-        Vec3 lookVec = applySpread(shooter.getViewVector(1.0F), settings.getSpreadDegrees());
+        Vec3 lookVec = applySpread(aimDirection(shooter, settings), settings.getSpreadDegrees());
         Vec3 endPos = eyePos.add(lookVec.scale(settings.getRange()));
 
         ClipContext blockClip = new ClipContext(
@@ -159,6 +159,31 @@ public final class HitscanSystem {
         }
 
         return closestEntity;
+    }
+
+    /** Направление от глаз к точке, которая находится под прицелом камеры из-за плеча. */
+    private static Vec3 aimDirection(ServerPlayer shooter, HitscanSettings settings) {
+        Vec3 eye = shooter.getEyePosition(1.0F);
+        Vec3 look = shooter.getViewVector(1.0F);
+        Vec3 start = eye.add(ShoulderView.offset(shooter.getYRot(), shooter.getXRot()));
+
+        // стоим вплотную к стене: смещённый луч начинался бы внутри неё
+        if (shooter.level().clip(new ClipContext(eye, start, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, shooter)).getType() != HitResult.Type.MISS) {
+            return look;
+        }
+
+        Vec3 end = start.add(look.scale(settings.getRange()));
+        BlockHitResult blockHit = shooter.level().clip(new ClipContext(start, end,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, shooter));
+        Vec3 target = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation() : end;
+
+        Entity entity = findClosestEntityOnRay(shooter, start, target, start.distanceTo(target), 0.0F);
+        if (entity != null) {
+            target = entity.getBoundingBox().inflate(entity.getPickRadius()).clip(start, target).orElse(target);
+        }
+
+        return target.subtract(eye).normalize();
     }
 
     /** Случайное отклонение вектора взгляда в конусе заданного угла (в градусах). */
