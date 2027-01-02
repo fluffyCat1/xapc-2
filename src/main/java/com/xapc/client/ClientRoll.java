@@ -17,6 +17,10 @@ public final class ClientRoll {
 
     private ClientRoll() {}
 
+    public static boolean isDashing() {
+        return dashTicks > 0;
+    }
+
     public static boolean blocksAttack() {
         return cooldown > RollSystem.COOLDOWN_TICKS - RollSystem.ROLL_TICKS - RollSystem.AFTER_TICKS;
     }

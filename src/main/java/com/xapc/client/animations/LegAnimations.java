@@ -7,6 +7,7 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.Animation;
 import com.zigythebird.playeranimcore.animation.RawAnimation;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +23,7 @@ public final class LegAnimations {
     private static final Identifier LAYER_ID = Identifier.fromNamespaceAndPath("xapc", "legs");
     private static final String[] JUMPS = {"jump", "jump2", "jump3"};
     private static final int FADE_TICKS = 4;
+    private static final double NORMAL_SPEED = 0.216; // блоков за тик, при ней walk играет как в Blockbench
 
     private static final Map<AbstractClientPlayer, State> STATES = new WeakHashMap<>();
 
@@ -29,6 +31,8 @@ public final class LegAnimations {
         String current;   // что сейчас играет на слое, null = ничего
         int airTicks;
         int stopTicks;    // сколько тиков осталось до конца затухания
+        SpeedModifier speed;
+        float walkSpeed = 1.0F;
     }
 
     private LegAnimations() {}
@@ -77,6 +81,10 @@ public final class LegAnimations {
             if (!walk.equals(state.current)) {
                 play(controller, state, walk, Animation.LoopType.LOOP);
             }
+            // скорость анимации плавно следует за скоростью игрока
+            float target = (float) Math.max(0.4, Math.min(2.5, Math.sqrt(dx * dx + dz * dz) / NORMAL_SPEED));
+            state.walkSpeed += (target - state.walkSpeed) * 0.3F;
+            if (state.speed != null) state.speed.speed = state.walkSpeed;
         } else {
             stop(controller, state);
         }
@@ -98,6 +106,10 @@ public final class LegAnimations {
         controller.replaceAnimationWithFade(
                 AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE),
                 RawAnimation.begin().then(PlayerAnimResources.getAnimation(id), loop));
+
+        // модификатор скорости должен стоять первым в цепочке
+        state.speed = new SpeedModifier(name.startsWith("walk") ? state.walkSpeed : 1.0F);
+        controller.addModifier(state.speed, 0);
     }
 
     private static void stop(PlayerAnimationController controller, State state) {

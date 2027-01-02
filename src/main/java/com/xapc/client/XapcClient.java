@@ -28,6 +28,7 @@ public class XapcClient implements ClientModInitializer {
         AirSoundHandler.register();
         XapcKeybinds.register();
         ClientRoll.register();
+        JumpMomentum.register();
         com.xapc.client.animations.LegAnimations.register();
     }
 }
