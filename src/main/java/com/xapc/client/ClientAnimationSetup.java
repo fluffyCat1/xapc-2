@@ -56,7 +56,7 @@ public final class ClientAnimationSetup {
     public static void playWithFade(PlayerAnimationController controller, RawAnimation animation) {
         if (animation == null) return;
         PENDING_IDLE.remove(controller);
-        controller.replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS, false), animation);
+        controller.replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS), animation);
     }
 
     /** Действие, после которого руки плавно возвращаются в idle, пока действие ещё доигрывает. */
@@ -142,7 +142,7 @@ public final class ClientAnimationSetup {
                 if (avatar == null || !entry.getKey().isActive()) continue;
                 RawAnimation idle = getIdle3rdAnimation(avatar);
                 if (idle != null) {
-                    entry.getKey().replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS, true), idle);
+                    entry.getKey().replaceAnimationWithFade(new ArmFadeModifier(FADE_TICKS), idle);
                 }
             }
         });

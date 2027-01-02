@@ -1,30 +1,49 @@
 package com.xapc.client;
 
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
 import com.zigythebird.playeranimcore.enums.FadeType;
 
-import java.util.Set;
-
-/** Плавный переход для рук, головы и торса. body и ноги не смешиваются (иначе перекат крутится назад). */
+/** Плавный переход всех костей. Обороты body на 360° не прокручиваются назад. */
 public class ArmFadeModifier extends AbstractFadeModifier {
-    private static final Set<String> SMOOTH_BONES =
-            Set.of("right_arm", "left_arm", "right_item", "left_item", "aim_pivot",
-                    "head", "torso");
+    private static final float FULL_TURN = (float) (Math.PI * 2);
 
-    // true: body и ноги до конца перехода доигрывает старую анимацию, false: сразу берёт новую
-    private final boolean holdBody;
+    private float usedAlpha;
 
-    public ArmFadeModifier(int length, boolean holdBody) {
+    public ArmFadeModifier(int length) {
         super(length);
-        this.holdBody = holdBody;
+    }
+
+    @Override
+    public void get3DTransform(PlayerAnimBone bone) {
+        if (!"body".equals(bone.name) || transitionAnimation == null) {
+            super.get3DTransform(bone);
+            return;
+        }
+
+        // старая поза body: после кувырка там 360°, а это то же самое, что 0°
+        PlayerAnimBone old = new PlayerAnimBone(bone);
+        transitionAnimation.get3DTransform(old);
+
+        usedAlpha = -1.0F;
+        super.get3DTransform(bone);
+        if (usedAlpha < 0.0F) return; // переход уже закончился
+
+        float weight = 1.0F - usedAlpha;
+        bone.rotation.x += fullTurns(old.rotation.x) * weight;
+        bone.rotation.y += fullTurns(old.rotation.y) * weight;
+        bone.rotation.z += fullTurns(old.rotation.z) * weight;
+    }
+
+    // поправка, убирающая целые обороты из угла
+    private static float fullTurns(float angle) {
+        return -Math.round(angle / FULL_TURN) * FULL_TURN;
     }
 
     @Override
     protected float getAlpha(String boneName, float progress) {
-        if (SMOOTH_BONES.contains(boneName)) {
-            return (float) (0.5 - 0.5 * Math.cos(Math.PI * progress)); // мягкий старт и конец
-        }
-        return holdBody ? 0.0F : 1.0F;
+        usedAlpha = (float) (0.5 - 0.5 * Math.cos(Math.PI * progress)); // мягкий старт и конец
+        return usedAlpha;
     }
 
     @Override
