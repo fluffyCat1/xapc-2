@@ -1,5 +1,7 @@
 package com.xapc.client;
 
+import java.util.List;
+import java.util.ArrayList;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import java.lang.ref.WeakReference;
 import java.util.Iterator;
@@ -67,9 +69,57 @@ public final class ClientAnimationSetup {
         }
     }
 
+    // пока идёт перекат, другие анимации не должны его сбивать
+    private static final Map<PlayerAnimationController, RollLock> ROLL_LOCKS = new WeakHashMap<>();
+
+    private static final class RollLock {
+        final int length;
+        int passed;
+        Runnable later;      // что пришло во время переката (например, перезарядка)
+        int laterAt;         // на каком тике переката пришло
+        int laterLength;
+
+        RollLock(int length) {
+            this.length = length;
+        }
+    }
+
+    public static boolean isRolling(PlayerAnimationController controller) {
+        return ROLL_LOCKS.containsKey(controller);
+    }
+
+    public static void lockForRoll(PlayerAnimationController controller, int lengthTicks) {
+        ROLL_LOCKS.put(controller, new RollLock(lengthTicks));
+    }
+
+    /** Откладывает анимацию до конца переката. Хранится только последняя. */
+    public static void playAfterRoll(PlayerAnimationController controller, int lengthTicks, Runnable play) {
+        RollLock lock = ROLL_LOCKS.get(controller);
+        lock.later = play;
+        lock.laterAt = lock.passed;
+        lock.laterLength = lengthTicks;
+    }
+
+    private static void tickRollLocks() {
+        List<Runnable> ready = new ArrayList<>();
+        Iterator<RollLock> it = ROLL_LOCKS.values().iterator();
+        while (it.hasNext()) {
+            RollLock lock = it.next();
+            if (++lock.passed < lock.length) continue;
+
+            it.remove();
+            // проигрываем отложенное, только если действие ещё не успело закончиться
+            if (lock.later != null && lock.laterLength > lock.passed - lock.laterAt) {
+                ready.add(lock.later);
+            }
+        }
+        ready.forEach(Runnable::run);
+    }
+
     private static void registerIdleReturn() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.isPaused()) return;
+            tickRollLocks();
             Iterator<Map.Entry<PlayerAnimationController, PendingIdle>> it = PENDING_IDLE.entrySet().iterator();
             while (it.hasNext()) {
                 Map.Entry<PlayerAnimationController, PendingIdle> entry = it.next();

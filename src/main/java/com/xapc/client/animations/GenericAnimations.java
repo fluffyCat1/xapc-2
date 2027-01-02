@@ -35,7 +35,7 @@ public class GenericAnimations {
             WAIT_TICKS.put(clientPlayer.getUUID(), EQUIP_WAIT_TICKS);
         }
         if (!(stack.getItem() instanceof AnimatedHoldable holdable)) {
-            controller.stop();
+            if (!ClientAnimationSetup.isRolling(controller)) controller.stop();
             return;
         }
 

@@ -18,7 +18,7 @@ import java.util.UUID;
 public final class RollSystem {
     public static final int INVULNERABLE_START = 2; // через 0.1 с после начала переката
     public static final int INVULNERABLE_TICKS = 5; // длится 0.25 с (с 0.1 по 0.35 с)
-    public static final int ROLL_TICKS = 21;        // длина анимации roll, около 1 с
+    public static final int ROLL_TICKS = 20;        // длина анимации roll, 1 с
     public static final int AFTER_TICKS = 6;        // задержка атак после переката, 0.3 с
     public static final int COOLDOWN_TICKS = 30;    // между перекатами, 1.5 с
     public static final double SPEED = 0.55;        // блоков за тик во время рывка

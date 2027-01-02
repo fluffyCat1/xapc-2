@@ -34,12 +34,25 @@ public final class PlayerAnimBroadcastHandler {
                     Animation actionAnim = PlayerAnimResources.getAnimation(packet.animationId());
                     Xapc.LOGGER.info("[grenade-anim] actionAnim found={}", actionAnim != null);
 
-                    if (actionAnim != null) {
-                        ClientAnimationSetup.playAction(controller,
-                                ClientAnimationSetup.getChainedWithIdle(packet.animationId(), actionAnim, player),
-                                actionAnim, player);
+                    if (actionAnim == null) {
+                        if (!ClientAnimationSetup.isRolling(controller)) {
+                            controller.triggerAnimation(packet.animationId());
+                        }
+                        return;
+                    }
+
+                    Runnable play = () -> ClientAnimationSetup.playAction(controller,
+                            ClientAnimationSetup.getChainedWithIdle(packet.animationId(), actionAnim, player),
+                            actionAnim, player);
+                    String name = packet.animationId().getPath();
+
+                    if (name.equals("roll") || name.equals("roll_back")) {
+                        play.run();
+                        ClientAnimationSetup.lockForRoll(controller, (int) actionAnim.length());
+                    } else if (ClientAnimationSetup.isRolling(controller)) {
+                        ClientAnimationSetup.playAfterRoll(controller, (int) actionAnim.length(), play);
                     } else {
-                        controller.triggerAnimation(packet.animationId());
+                        play.run();
                     }
                 });
     }
