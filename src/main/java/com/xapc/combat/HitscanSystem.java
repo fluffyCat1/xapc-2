@@ -14,8 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import static com.xapc.client.render.TracerRenderer.getMuzzleOffset;
-
 public final class HitscanSystem {
     private static final Random RANDOM = new Random();
 
@@ -184,6 +182,15 @@ public final class HitscanSystem {
         }
 
         return target.subtract(eye).normalize();
+    }
+
+    // примерное положение дула. Должно быть здесь, а не в клиентском классе: его нет на сервере
+    private static Vec3 getMuzzleOffset(ServerPlayer player) {
+        Vec3 look = player.getViewVector(1.0F);
+        Vec3 right = look.cross(new Vec3(0, 1, 0)).normalize();
+        return look.scale(0.6)                 // чуть вперёд
+                .add(right.scale(0.35))        // вправо
+                .add(new Vec3(0, -0.3, 0));    // немного вниз от глаз
     }
 
     /** Случайное отклонение вектора взгляда в конусе заданного угла (в градусах). */
