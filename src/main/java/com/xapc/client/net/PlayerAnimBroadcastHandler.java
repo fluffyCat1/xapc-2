@@ -47,8 +47,7 @@ public final class PlayerAnimBroadcastHandler {
                     String name = packet.animationId().getPath();
 
                     if (name.equals("roll") || name.equals("roll_back")) {
-                        play.run();
-                        ClientAnimationSetup.lockForRoll(controller, (int) actionAnim.length());
+                        ClientAnimationSetup.playRoll(controller, actionAnim, player);
                     } else if (ClientAnimationSetup.isRolling(controller)) {
                         ClientAnimationSetup.playAfterRoll(controller, (int) actionAnim.length(), play);
                     } else {

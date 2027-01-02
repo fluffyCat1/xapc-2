@@ -74,13 +74,15 @@ public final class ClientAnimationSetup {
 
     private static final class RollLock {
         final int length;
+        final WeakReference<Avatar> avatar;
         int passed;
         Runnable later;      // что пришло во время переката (например, перезарядка)
         int laterAt;         // на каком тике переката пришло
         int laterLength;
 
-        RollLock(int length) {
+        RollLock(int length, Avatar avatar) {
             this.length = length;
+            this.avatar = new WeakReference<>(avatar);
         }
     }
 
@@ -88,8 +90,10 @@ public final class ClientAnimationSetup {
         return ROLL_LOCKS.containsKey(controller);
     }
 
-    public static void lockForRoll(PlayerAnimationController controller, int lengthTicks) {
-        ROLL_LOCKS.put(controller, new RollLock(lengthTicks));
+    /** Перекат доигрывает до конца и держит последний кадр, idle начинается только после него. */
+    public static void playRoll(PlayerAnimationController controller, Animation roll, Avatar avatar) {
+        playWithFade(controller, RawAnimation.begin().then(roll, Animation.LoopType.HOLD_ON_LAST_FRAME));
+        ROLL_LOCKS.put(controller, new RollLock((int) Math.ceil(roll.length()), avatar));
     }
 
     /** Откладывает анимацию до конца переката. Хранится только последняя. */
@@ -102,15 +106,22 @@ public final class ClientAnimationSetup {
 
     private static void tickRollLocks() {
         List<Runnable> ready = new ArrayList<>();
-        Iterator<RollLock> it = ROLL_LOCKS.values().iterator();
+        Iterator<Map.Entry<PlayerAnimationController, RollLock>> it = ROLL_LOCKS.entrySet().iterator();
         while (it.hasNext()) {
-            RollLock lock = it.next();
+            Map.Entry<PlayerAnimationController, RollLock> entry = it.next();
+            RollLock lock = entry.getValue();
             if (++lock.passed < lock.length) continue;
 
             it.remove();
             // проигрываем отложенное, только если действие ещё не успело закончиться
             if (lock.later != null && lock.laterLength > lock.passed - lock.laterAt) {
                 ready.add(lock.later);
+                continue;
+            }
+            Avatar avatar = lock.avatar.get();
+            if (avatar != null) {
+                PlayerAnimationController controller = entry.getKey();
+                ready.add(() -> playWithFade(controller, getIdle3rdAnimation(avatar)));
             }
         }
         ready.forEach(Runnable::run);
